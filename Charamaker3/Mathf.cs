@@ -629,6 +629,22 @@ namespace Charamaker3
             //TRACE(_T("DA\n"));
             return res;
         }
+        /// <summary>
+        /// 要素と値を受け取る
+        /// </summary>
+        /// <param name="value"></param>
+        /// <returns></returns>
+        public List<T> getElementAndValue(out List<float> value)
+        {
+            var res = new List<T>();
+            value = new List<float>();
+            for (int i = 0; i < this.list.Count; ++i)
+            {
+                res.Add(list[i].o);
+                value.Add(list[i].v);
+            }
+            return res;
+        }
         public void Clear() 
         {
             list.Clear();
@@ -662,6 +678,36 @@ namespace Charamaker3
                 Timer -= clock;
             }
         }
+
+        /// <summary>
+        /// タイマーを進める0で止まる
+        /// </summary>
+        /// <param name="clock"></param>
+        /// <returns>0になったらtrue</returns>
+        public bool StopUpdate(float clock)
+        {
+            if (MaxTime > 0 && MinTime > 0)
+            {
+                if (Timer > 0)
+                {
+                    Timer -= clock;
+                    if (Timer <= 0)
+                    {
+                        Timer = 0;
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+        /// <summary>
+        /// タイマーが0ならTrue
+        /// </summary>
+        public bool IsStopped()
+        {
+            return Timer<=0;
+        }
+
         /// <summary>
         /// タイマーが０なら発動する。
         /// </summary>
@@ -779,6 +825,7 @@ namespace Charamaker3
         }
         public void update(float cl)
         {
+            if (Mill.Count <= 0) return;
             Mill[0] += Speed * cl;
             for (int i = 1; i < Mill.Count; i++)
             {

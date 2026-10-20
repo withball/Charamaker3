@@ -163,9 +163,12 @@ namespace Charamaker3
         /// </summary>
         /// <param name="list"></param>
         /// <param name="weight">確率のウェイト。足りないなら0とみなされ無視される。</param>
+        /// <param name="kakutei">確定する確率</param>
         /// <returns></returns>
-        static public T pickone<T>(List<T> list, List<float> weight)
+        static public T pickone<T>(List<T> list, List<float> weight,float kakutei=0)
         {
+            list=new List<T>(list);
+            weight = new List<float>(weight);
             while (list.Count > weight.Count)
             {
                 weight.Add(0);
@@ -175,6 +178,24 @@ namespace Charamaker3
             for (int i = 0; i < list.Count; i++) 
             {
                 max += weight[i];
+            }
+
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (weight[i] / max >= kakutei)
+                {
+                    for (int t = list.Count-1; t >=0; t--)
+                    {
+                        if (weight[t] / max < kakutei)
+                        {
+                            max -= weight[t];
+                            list.RemoveAt(t);
+                            weight.RemoveAt(t);
+                        }
+                    }
+
+                    break;
+                }
             }
 
             float value = FileMan.whrandhani(max);

@@ -20,11 +20,16 @@ namespace Charamaker3.Inputs
         {
             Key = k;
         }
+        public IButton(string s)
+        {
+            Str = s;
+        }
 
         public IButton(IButton i)
         {
             Key = i.Key;
             Mouse = i.Mouse;
+            Str = i.Str;
         }
         /// <summary>
         /// マウスの状態
@@ -34,6 +39,11 @@ namespace Charamaker3.Inputs
         /// キーボードの状態
         /// </summary>
         protected Keys Key = Keys.None;
+
+        /// <summary>
+        /// 自由入力
+        /// </summary>
+        protected string Str = "";
 
         static public bool operator ==(IButton a, IButton b)
         {
@@ -46,6 +56,10 @@ namespace Charamaker3.Inputs
             if (a.Key != Keys.None)
             {
                 return a.Key == b.Key;
+            }
+            if (a.Str != "")
+            {
+                return a.Str == b.Str;
             }
             return false;
         }
@@ -64,10 +78,13 @@ namespace Charamaker3.Inputs
             {
                 return Mouse.ToString();
             }
-
             if (Key != Keys.None)
             {
                 return Key.ToString();
+            }
+            if (Str != "")
+            {
+                return Str;
             }
             return "None";
         }
@@ -100,7 +117,6 @@ namespace Charamaker3.Inputs
                 }
             }
             return false;
-
         }
     }
     
@@ -179,6 +195,34 @@ namespace Charamaker3.Inputs
             }
             Debug.WriteLine(name + " is not binded on this Nameinput");
             return false; 
+        }
+
+
+        public bool down(string name)
+        {
+            for (int i = 0; i < Names.Count; i++)
+            {
+                if (name == Names[i])
+                {
+                    input.down(Button[i]);
+                    return true;
+                }
+            }
+            Debug.WriteLine(name + " is not binded on this Nameinput");
+            return false;
+        }
+        public bool up(string name)
+        {
+            for (int i = 0; i < Names.Count; i++)
+            {
+                if (name == Names[i])
+                {
+                    input.up(Button[i]);
+                    return true;
+                }
+            }
+            Debug.WriteLine(name + " is not binded on this Nameinput");
+            return false;
         }
 
         /// <summary>

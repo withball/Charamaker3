@@ -372,25 +372,34 @@ namespace Charamaker3.CharaModel
         protected override void onadd(float cl)
         {
             base.onadd(cl);
-            Degree.reset();
-            W.reset();
-            H.reset();
-            Opa.reset();
+            Degree?.reset();
+            W?.reset();
+            H?.reset();
+            Opa?.reset();
         }
         protected override void onupdate(float cl)
         {
             base.onupdate(cl);
 
-            Degree.update(cl);
-            W.update(cl);
-            H.update(cl);
-            Opa.update(cl);
+            Degree?.update(cl);
+            W?.update(cl);
+            H?.update(cl);
+            Opa?.update(cl);
 
             if (e.getCharacter().HasBaseCharacter == true)
             {
-                EntityMove.RotateToLim(cl, Tag, Degree, DegreeSpeed).addAndRemove(e, cl);
-                EntityMove.ScaleChange(WhoTime, Tag, W, H).addAndRemove(e, cl);
-                DrawableMove.BaseColorChange(WhoTime, Tag, Opa).addAndRemove(e, cl);
+                if (Degree != null)
+                {
+                    EntityMove.RotateToLim(cl, Tag, Degree, DegreeSpeed).addAndRemove(e, cl);
+                }
+                if (W != null && H != null)
+                {
+                    EntityMove.ScaleChange(WhoTime, Tag, W, H).addAndRemove(e, cl);
+                }
+                if (Opa != null)
+                {
+                    DrawableMove.BaseColorChange(WhoTime, Tag, Opa).addAndRemove(e, cl);
+                }
             }
         }
         public override void copy(Component c)
@@ -400,11 +409,39 @@ namespace Charamaker3.CharaModel
             cc.Tag = this.Tag;
             cc.DegreeSpeed = this.DegreeSpeed;
             cc.WhoTime = this.WhoTime;
-            
-            this.Degree.paste(cc.Degree);
-            this.W.paste(cc.W);
-            this.H.paste(cc.H);
-            this.Opa.paste(cc.Opa);
+
+            if (this.Degree == null)
+            {
+                cc.Degree = null;
+            }
+            else
+            {
+                this.Degree.paste(cc.Degree);
+            }
+            if (this.W == null)
+            {
+                cc.W = null;
+            }
+            else
+            {
+                this.W.paste(cc.W);
+            }
+            if (this.H == null)
+            {
+                cc.H = null;
+            }
+            else
+            {
+                this.H.paste(cc.H);
+            }
+            if (this.Opa == null)
+            {
+                cc.Opa = null;
+            }
+            else
+            {
+                this.Opa.paste(cc.Opa);
+            }
 
         }
 
@@ -416,17 +453,39 @@ namespace Charamaker3.CharaModel
             d.packAdd("WhoTime", WhoTime);
             d.linechange();
 
-            d.packAdd("Degree",Degree.ToSave());
-            d.linechange();
 
-            d.packAdd("W", W.ToSave());
-            d.linechange();
-
-            d.packAdd("H", H.ToSave());
-            d.linechange();
-
-            d.packAdd("Opa", Opa.ToSave());
-            d.linechange();
+            if (this.Degree == null)
+            {
+            }
+            else
+            {
+                d.packAdd("Degree", Degree.ToSave());
+                d.linechange();
+            }
+            if (this.W == null)
+            {
+            }
+            else
+            {
+                d.packAdd("W", W.ToSave());
+                d.linechange();
+            }
+            if (this.H == null)
+            {
+            }
+            else
+            {
+                d.packAdd("H", H.ToSave());
+                d.linechange();
+            }
+            if (this.Opa == null)
+            {
+            }
+            else
+            {
+                d.packAdd("Opa", Opa.ToSave());
+                d.linechange();
+            }
 
             return d;
         }

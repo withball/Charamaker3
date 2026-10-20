@@ -847,6 +847,25 @@ namespace Charamaker3.CharaModel
             return res;
         }
         /// <summary>
+        /// 色をベースから相対的に変える
+        /// </summary>
+        /// <param name="time">=0</param>
+        /// <param name="name">=""</param>
+        /// <param name="opa">=Nan</param>
+        /// <param name="r">=nan</param>
+        /// <param name="g">=nan</param>
+        /// <param name="b">=nan</param>
+        /// <param name="go">=goOption.def,onlyRoot,goAll</param>
+        /// <returns>__MOVE__</returns>
+
+        static public DrawableMove BaseColorChangecos(float time = 0, string name = "", float opa = float.NaN
+            , float r = float.NaN, float g = float.NaN, float b = float.NaN, goOption go = goOption.def)
+        {
+            var res = BaseColorChange(time, name, opa, r, g, b, go);
+            res.RatioOption = ratioOption.Cos;
+            return res;
+        }
+        /// <summary>
         /// テクスチャを変える
         /// </summary>
         /// <param name="time">=0</param>
