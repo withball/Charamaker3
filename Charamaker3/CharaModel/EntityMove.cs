@@ -1645,7 +1645,11 @@ namespace Charamaker3.CharaModel
                                 case _X:
                                     if (!float.IsNaN(basespeeds[i]))
                                     {
-                                        speeds[t][i] = basespeeds[i] * tagBases[t].w;
+                                        speeds[t][i] = basespeeds[i] * tagBases[t].w ;
+                                        if (SO == scaleOption.scale && tags[0].mirror == true) 
+                                        {
+                                            speeds[t][i] *= - 1;
+                                        }
                                     }
                                     else
                                     {

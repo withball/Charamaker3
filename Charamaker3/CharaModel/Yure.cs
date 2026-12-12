@@ -222,6 +222,7 @@ namespace Charamaker3.CharaModel
         protected override void onupdate(float cl)
         {
             base.onupdate(cl);
+
             var boxs = new List<FXY>();
             foreach (var a in e.getCharacter().BaseCharacter.getTree(""))
             {

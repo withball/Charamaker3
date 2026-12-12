@@ -327,53 +327,109 @@ namespace Charamaker
         List<Entity> narabeCharas = new List<Entity>();
         List<Entity>narabeTexts= new List<Entity>();
 
+        /// <summary>
+        /// 並べる
+        /// </summary>
+        /// <param name="chara"></param>
+        /// <param name="motionPath"></param>
+        /// <returns>次にならべるとしたらの場所。</returns>
+        FXY NarabeMotion(Entity inChara ,string motionPath) 
+        {
+            FXY ret = inChara.gettxy();
+            string[] filesM = System.IO.Directory.GetFiles(FileMan.s_rootpath + @".\motion\", motionPath + "*.ctm", System.IO.SearchOption.AllDirectories);
+            int cou = 0;
+            for (int i = 0; i < filesM.Count(); i++)
+            {
+                messageB.Text += filesM[i].Replace(FileMan.s_rootpath + @".\motion\", @"") + Environment.NewLine;
+
+                if (cm.sel.c != null && cm.sel.c.e != null)
+                {
+                    //for (int t = 0; t < 3; ++t)
+                    {
+                        var chara = inChara.clone();
+                        EntityMove.EResetMove().addAndRemove(chara, 100);
+                        DrawableMove.DResetMove().addAndRemove(chara, 100);
+                        /*{
+                            foreach (var y in chara.getcompos<Yure>())
+                            {
+                                y.remove();
+                            }
+                            foreach (var y in chara.getcompos<PartsYure>())
+                            {
+                                y.remove();
+                            }
+                            foreach (var y in chara.getcompos<CharacterYure>())
+                            {
+                                y.remove();
+                            }
+                        }*/
+                        narabeCharas.Add(chara);
+
+                        var m = FileMan.loadMotion(filesM[i].Split(@".\motion\")[1], true);
+                        if (m.Motion.IsEmpty == false)
+                        {
+                            if (m != null && m.Motion != null && m.Script != null && m.Script != "")
+                            {
+                                m.Motion.add(chara);
+                            }
+                            chara.name = filesM[i].Split(@".\motion\")[1];
+
+
+                            float haba = chara.w * ((float)cm.PointB.Value / cm.PointB.Maximum * 4f + 1);
+                            chara.add(cm.w);
+                            int num = (int)Mathf.max(cm.cam.watchRect.w / (haba), 1);
+
+                            FXY dXYY = new FXY(haba * (cou % (num) + 0.5f), chara.h * 1.5f * (cou / (num) + 0.1f));
+
+                            chara.settxy(chara.gettxy() + dXYY);
+
+                            ret.x = Math.Min(chara.gettxy().x, ret.x);
+                            ret.y = Math.Max(chara.gettxy().y, ret.y);
+                            var text = Entity.make2(chara.gettxy2().x, chara.gettxy2(float.NaN, 1).y, haba, haba, 0.5f, 0);
+
+                            new Text(99999, new ColorC(0, 0, 0, 1), chara.name, new FontC(haba / 10, haba, haba, alignment: FontC.alignment.center)).add(text);
+                            text.add(cm.w);
+                            narabeTexts.Add(text);
+
+                            cou++;
+                        }
+                    }
+                }
+            }
+            ret.y += inChara.h;
+            return ret;
+        }
+
         private void narabeB_Click(object sender, EventArgs e)
         {
-            if (pathB.Text != "")
+            if (pathB.Text.Contains(" ")) 
+            {
+                var split=pathB.Text.Split(" ");
+                if (split.Length >= 2)
+                {
+                    try
+                    {
+                        FXY start = cm.sel.c.e.gettxy2(1, 1);
+                        for (int i = 1; i < split.Length; ++i)
+                        {
+                            var c = FileMan.ldCharacter(split[i]).e;
+                            c.settxy(start);
+                            start = NarabeMotion(c, split[i] + split[0]);
+                            
+                        }
+                    }
+                    catch
+                    {
+                    }
+                }
+            }
+            else if (pathB.Text != "")
             {
 
                 messageB.Text = "";
                 try
                 {
-                    string[] filesM = System.IO.Directory.GetFiles(FileMan.s_rootpath + @".\motion\", pathB.Text + "*.ctm", System.IO.SearchOption.AllDirectories);
-                    int cou = 0;
-                    for (int i = 0; i < filesM.Count(); i++)
-                    {
-                        messageB.Text += filesM[i].Replace(FileMan.s_rootpath + @".\motion\", @"") + Environment.NewLine;
-
-                        if (cm.sel.c != null && cm.sel.c.e != null)
-                        {
-                            //for (int t = 0; t < 3; ++t)
-                            {
-                                var chara = cm.sel.c.e.clone();
-                                EntityMove.EResetMove().addAndRemove(chara, 100);
-                                DrawableMove.DResetMove().addAndRemove(chara, 100);
-                                narabeCharas.Add(chara);
-                                var m = FileMan.loadMotion(filesM[i].Split(@".\motion\")[1], true);
-                                if (m.Motion.IsEmpty == false)
-                                {
-                                    if (m != null && m.Motion != null && m.Script != null && m.Script != "")
-                                    {
-                                        m.Motion.add(chara);
-                                    }
-                                    chara.name = filesM[i].Split(@".\motion\")[1];
-
-
-                                    float haba = chara.w * ((float)cm.PointB.Value / cm.PointB.Maximum * 4f + 1);
-                                    chara.add(cm.w);
-                                    int num = (int)Mathf.max(cm.cam.watchRect.w / (haba), 1);
-                                    chara.settxy(chara.gettxy(), -haba * (cou % (num) + 0.5f), -chara.h * 1.5f * (cou / (num) + 0.1f));
-                                    var text = Entity.make2(chara.gettxy2().x, chara.gettxy2(float.NaN, 1).y, haba, haba, 0.5f, 0);
-
-                                    new Text(99999, new ColorC(0, 0, 0, 1), chara.name, new FontC(haba / 10, haba, haba, alignment: FontC.alignment.center)).add(text);
-                                    text.add(cm.w);
-                                    narabeTexts.Add(text);
-
-                                    cou++;
-                                }
-                            }
-                        }
-                    }
+                    NarabeMotion(cm.sel.c.e.clone(),pathB.Text);
                 }
                 catch 
                 {

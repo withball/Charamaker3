@@ -440,6 +440,12 @@ namespace Charamaker3
         /// 線形補完をするか。一個一個じゃなくてプログラム側で一気に変えた方が良き。回転するとよくなくなる。
         /// </summary>
         public bool linear = true;
+
+
+        /// <summary>
+        /// Entityないのどの辺に描画するか
+        /// </summary>
+        public float dx = 0, dy = 0, dw = 1, dh = 1;
         public Drawable(float z, ColorC col, float time = -1, string name = "") : base(time, name)
         {
             this.z = z;
@@ -461,6 +467,11 @@ namespace Charamaker3
             cc.zRatio = this.zRatio;
             cc.linear = this.linear;
 
+            cc.dx = this.dx;
+            cc.dy = this.dy;
+            cc.dw = this.dw;
+            cc.dh = this.dh;
+
             cc.col = new ColorC(this.col);
             cc.blur = new BlurC(this.blur);
         }
@@ -473,6 +484,11 @@ namespace Charamaker3
             res.packAdd("zRatio", this.zRatio);
             res.linechange();
             res.packAdd("linear", this.linear);
+            res.linechange();
+            res.packAdd("dx", this.dx);
+            res.packAdd("dy", this.dy);
+            res.packAdd("dw", this.dw);
+            res.packAdd("dh", this.dh);
             res.linechange();
 
             var cols = this.col.ToSave();
@@ -492,6 +508,12 @@ namespace Charamaker3
             this.zRatio = d.unpackDataF("zRatio", this.zRatio);
 
             this.linear = d.unpackDataB("linear", linear);
+
+            this.dx = d.unpackDataF("dx", this.dx);
+            this.dy = d.unpackDataF("dy", this.dy);
+            this.dw = d.unpackDataF("dw", this.dw);
+            this.dh = d.unpackDataF("dh", this.dh);
+
             {
                 var dd=new DataSaver();
                 var cols = this.col.ToSave();
@@ -752,15 +774,19 @@ namespace Charamaker3
         /// 四角形の標準描画範囲
         /// </summary>
         /// <param name="cam"></param>
+        /// <param name="dx">Eのどの領域に描画するか</param>
+        /// <param name="dy">Eのどの領域に描画するか</param>
+        /// <param name="dw">Eのどの領域に描画するか</param>
+        /// <param name="dh">Eのどの領域に描画するか</param>
         /// <returns></returns>
         protected RawRectF rectRectF(Camera cam)
         {
 
-            var upleft = camsoutai(cam, e.gettxy(0, 0));
+            var upleft = camsoutai(cam, e.gettxy(e.w * dx, e.h * dy));
             //wも、hも絶対値で四角形を作り、transformの所で反転させて折り合いをつける。
 
-            var w = Mathf.sameSign((camsoutai(cam, e.gettxy(e.w, 0)) - upleft).length, e.w * 0 + 1);
-            var h = Mathf.sameSign((camsoutai(cam, e.gettxy(0, e.h)) - upleft).length, e.h * 0 + 1);
+            var w = Mathf.sameSign((camsoutai(cam, e.gettxy(e.w * dw, 0)) - upleft).length, e.w * dx + 1);
+            var h = Mathf.sameSign((camsoutai(cam, e.gettxy(0, e.h * dh)) - upleft).length, e.h * dy + 1);
 
 
             return new RectangleF(upleft.x, upleft.y, w, h);
@@ -3009,7 +3035,7 @@ namespace Charamaker3
                 //ここでテンポラリなやつをもらう。
              dis.makeTextRenderer(this,font.w, font.h);
             }
-            else if (Trender.MustReset || (Trender.rendZone.w != font.w && Trender.rendZone.h != font.h))
+            else if (Trender.MustReset || (Trender.rendZone.w != Mathf.ceil(font.w) && Trender.rendZone.h != Mathf.ceil(font.h)))
             {
                dis.makeTextRenderer(this,font.w, font.h);
             }
