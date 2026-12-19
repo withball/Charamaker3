@@ -60,7 +60,8 @@ namespace Charamaker3
         /// </summary>
         public float bigs { get { return (Mathf.abs(w) + Mathf.abs(h)) / 2; } }
         public bool added { get { return _added; } }
-        public World world { get 
+        public World world {
+            get 
             {
                 World res; 
                 if (_world == null)
@@ -73,7 +74,12 @@ namespace Charamaker3
                     return res;
                 }
                 return null;
-            } }
+            }
+            set 
+            {
+                _world = new WeakReference<World>(value);
+            }
+        }
 
         public float degree { get { return _degree; } 
             set {
@@ -423,7 +429,7 @@ namespace Charamaker3
                     if (w.add(this))
                     {
 
-                        _world = new WeakReference<World>(w);
+                        world = w;
                         _added = true;
                         onadd();
                         return true;
@@ -433,7 +439,7 @@ namespace Charamaker3
                 {
                     if (w.add(this))
                     {
-                        _world = new WeakReference<World>(w);
+                        world = w;
                         _added = true;
                         onadd();
                         return true;

@@ -869,29 +869,43 @@ namespace Charamaker3.CharaModel
                 {
 
                     var pt = param[i].ParameterType;
-                    var conv = TypeDescriptor.GetConverter(pt);
+                    TypeConverter conv = TypeDescriptor.GetConverter(pt);
                     //Scriptの引数を解きほぐす
                     if (i < sp.Length)
                     {
                         try
                         {
+
                             var st = sp[i];
-                            foreach (var a in mng.variables) 
+                            foreach (var a in mng.variables)
                             {
                                 float f;
-                                if (float.TryParse(a.Value,out f))
+                                if (float.TryParse(a.Value, out f))
                                 {
                                     st = st.Replace($"-@{a.Key}@", (-f).ToString());
                                 }
-                                st =st.Replace($"@{a.Key}@",a.Value);
-                                
+                                st = st.Replace($"@{a.Key}@", a.Value);
+
 
                             }
-                            var conved = conv.ConvertFrom(st);
-                            args.Add(conved);
+                            if (st!="")
+                            {
+                                var conved = conv.ConvertFrom(st);
+                                args.Add(conved);
+                            }
+                            else if (param[i].HasDefaultValue)
+                            {
+                                args.Add(param[i].DefaultValue);
+                            }
+                            else
+                            {
+                                Debug.WriteLine($"{this.ToString()} 's argument is not collect\n argument number is{i} named {param[i].Name}\n {methinfo.ToString()}");
+                                return new Component();
+                            }
                         }
                         catch (Exception)
                         {
+                            Debug.WriteLine($"{sp[i]} aosieroawuotrq ");
                             if (param[i].HasDefaultValue)
                             {
                                 args.Add(param[i].DefaultValue);
